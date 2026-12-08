@@ -105,6 +105,11 @@ leanread/
 │   ├── requirements.txt    Python dependencies
 │   └── output/             Generated results (simulation CSVs, figures; study results go in output/study/)
 ├── study-data/             Put downloaded session JSON files here (git-ignored)
+├── report/
+│   ├── build_report.py     Builds the research paper (HTML, DOCX, PDF) from the results files
+│   ├── build_slides.py     Builds the 3-slide presentation from the proposal deck
+│   ├── assets/             Proposal slide deck used as the template
+│   └── output/             Generated report and slides
 ├── docs/
 │   ├── STUDY_PROTOCOL.md   Experimenter script for running a session
 │   ├── make_architecture.py  Draws the architecture diagram
@@ -137,6 +142,16 @@ Simulation results (40 runs, seed 518; synthetic data, not participants):
 | Discrete | 3.0 | 0.0 | 94.5 % | 2.0 s |
 
 Holding still on a zone boundary, discrete *without* hysteresis flickers about 74 times a minute; with hysteresis and dwell it stays at 0. Full table: `analysis/output/simulation_results.md`.
+
+## Report and slides
+
+```bash
+pip install python-docx python-pptx
+python3 report/build_report.py --pdf   # → report/output/LeanRead_Report.{html,docx,pdf}
+python3 report/build_slides.py         # → report/output/LeanRead_Slides.pptx
+```
+
+The report reads its numbers from `analysis/output/`. After a user study, run `analysis/analyze.py` first; the report’s user-study section then fills in automatically.
 
 ## Session data format
 
