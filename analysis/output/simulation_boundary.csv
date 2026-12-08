@@ -1,0 +1,6 @@
+policy,resizes_per_min_mean,resizes_per_min_sd
+static,0,0
+continuous,12.85,11.546
+discrete,0,0
+continuous_no_deadband,231.325,65.248
+discrete_no_hysteresis,73.675,22.337

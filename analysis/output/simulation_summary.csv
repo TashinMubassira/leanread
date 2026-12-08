@@ -1,0 +1,6 @@
+policy,resize_events_per_min_mean,resize_events_per_min_sd,resize_episodes_per_min_mean,resize_episodes_per_min_sd,steady_resizes_per_min_mean,steady_resizes_per_min_sd,total_px_change_mean,total_px_change_sd,legibility_error_pct_mean,legibility_error_pct_sd,time_legible_pct_mean,time_legible_pct_sd,mean_latency_s_mean,mean_latency_s_sd,transitions_reached_pct_mean,transitions_reached_pct_sd
+static,0,0,0,0,0,0,0,0,19.7111,2.5111,29.0635,4.7938,NaN,0,14.2857,0
+continuous,55.2469,9.962,8.6438,3.5024,11.0515,7.4516,73.6625,13.2826,2.1733,0.5526,99.7885,0.4231,1.4213,0.2696,99.6429,2.2588
+discrete,3.0094,0.5535,3.0094,0.5535,0.011,0.0698,61.4875,10.739,3.612,0.698,94.5214,0.5618,2.0158,0.2676,100,0
+continuous_no_deadband,246.825,45.647,25.35,5.5575,214.3456,46.3243,330.3625,61.4077,1.4917,0.5633,100,0,1.3099,0.2904,100,0
+discrete_no_hysteresis,4.125,0,3.6656,0.6268,0,0,61.4875,10.739,1.9976,0.6294,99.1453,0.4304,1.1962,0.2402,100,0

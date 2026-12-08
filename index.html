@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LeanRead</title>
+  <meta name="description" content="LeanRead: distance-responsive typography for posture-aware reading.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2318263a'/%3E%3Ctext x='16' y='23' font-family='Georgia' font-size='18' text-anchor='middle' fill='%23f2b48a'%3EAa%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Literata:opsz,wght@7..72,400;7..72,600&family=Space+Grotesk:wght@500;700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/home">Lean<span>Read</span></a>
+    <nav>
+      <a href="#/home" data-nav="home">Home</a>
+      <a href="#/demo" data-nav="demo">Live demo</a>
+      <a href="#/study" data-nav="study">User study</a>
+    </nav>
+    <div class="status">
+      <span id="status-tracker" class="pill pill-off">Camera off</span>
+      <span id="status-face" class="pill pill-off" hidden>No face</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- HOME ------------------------------------------------------------- -->
+    <section id="screen-home" class="screen">
+      <div class="hero">
+        <p class="eyebrow">CSE 518 · Research prototype</p>
+        <h1>Text that follows your posture.</h1>
+        <p class="lede">LeanRead uses your laptop’s built-in webcam to estimate how far you sit from the screen and resizes the text so it stays comfortable to read whether you lean in or lean back.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#/demo">Try the live demo</a>
+          <a class="btn" href="#/study">Run the user study</a>
+        </div>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <h3>1 · Sense</h3>
+          <p>MediaPipe Face Landmarker finds your eyes in each webcam frame. The distance between the outer eye corners shrinks as you lean back.</p>
+        </div>
+        <div class="card">
+          <h3>2 · Smooth</h3>
+          <p>A One Euro filter removes jitter but still reacts quickly to real posture changes.</p>
+        </div>
+        <div class="card">
+          <h3>3 · Adapt</h3>
+          <p>A <b>continuous</b> policy scales text smoothly. A <b>discrete</b> policy switches between three fixed sizes (near / mid / far). <b>Static</b> is the baseline.</p>
+        </div>
+        <div class="card">
+          <h3>4 · Keep your place</h3>
+          <p>When text reflows, LeanRead scrolls so that the word you were reading stays at the same spot on screen.</p>
+        </div>
+      </div>
+      <p class="privacy">Everything runs locally in your browser. Video is never recorded, stored or uploaded.</p>
+      <div id="recover-box" class="notice" hidden>
+        <p>Unsaved study data from a previous session was found in this browser.</p>
+        <button id="btn-recover" class="btn">Download recovered data</button>
+      </div>
+    </section>
+
+    <!-- CAMERA SETUP ----------------------------------------------------- -->
+    <section id="screen-setup" class="screen">
+      <div class="narrow">
+        <h2>Camera setup</h2>
+        <p>Allow camera access, then sit so your face is centered in the preview.</p>
+        <div class="cam-slot cam-large" data-cam-slot="setup"></div>
+        <p id="setup-status" class="muted">Camera not started.</p>
+        <div class="row">
+          <button id="btn-start-camera" class="btn btn-primary">Start camera</button>
+          <button id="btn-start-sim" class="btn">Use simulator (no camera)</button>
+          <button id="btn-setup-next" class="btn btn-primary" disabled>Continue to calibration →</button>
+        </div>
+        <p class="muted small">The simulator replaces the webcam with a slider, so you can test LeanRead on any computer.</p>
+      </div>
+    </section>
+
+    <!-- CALIBRATION ------------------------------------------------------ -->
+    <section id="screen-calibrate" class="screen">
+      <div class="calib-layout">
+        <div>
+          <h2>Calibration</h2>
+          <p>Hold each posture for two seconds while LeanRead measures it. The three postures set the near / mid / far zones.</p>
+          <ol class="calib-steps">
+            <li class="calib-step" data-step="upright">
+              <div>
+                <h3>Sit upright</h3>
+                <p>Your normal, comfortable reading position. <b>Required.</b></p>
+              </div>
+              <div class="calib-actions">
+                <div class="progress"><span></span></div>
+                <button class="btn btn-primary" data-capture="upright">Capture</button>
+              </div>
+            </li>
+            <li class="calib-step" data-step="near">
+              <div>
+                <h3>Lean in</h3>
+                <p>Lean toward the screen as you would to look at details.</p>
+              </div>
+              <div class="calib-actions">
+                <div class="progress"><span></span></div>
+                <button class="btn" data-capture="near">Capture</button>
+              </div>
+            </li>
+            <li class="calib-step" data-step="far">
+              <div>
+                <h3>Lean back</h3>
+                <p>Lean back in your chair as you would to relax.</p>
+              </div>
+              <div class="calib-actions">
+                <div class="progress"><span></span></div>
+                <button class="btn" data-capture="far">Capture</button>
+              </div>
+            </li>
+          </ol>
+          <div class="font-picker">
+            <h3>Comfortable text size</h3>
+            <p>Sitting upright, choose the size you would normally read at.</p>
+            <div class="row">
+              <button class="btn" id="btn-base-down">A−</button>
+              <span id="base-size-label" class="mono">18 px</span>
+              <button class="btn" id="btn-base-up">A+</button>
+            </div>
+            <p id="base-size-sample" class="sample-text">The quick brown fox jumps over the lazy dog. Reading should feel effortless at this size.</p>
+          </div>
+          <div class="row">
+            <button id="btn-calib-done" class="btn btn-primary" disabled>Finish calibration →</button>
+          </div>
+          <p id="calib-summary" class="muted small"></p>
+        </div>
+        <div>
+          <div class="cam-slot" data-cam-slot="calibrate"></div>
+          <p class="muted small">Live relative distance: <b id="calib-live" class="mono">–</b></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIVE DEMO -------------------------------------------------------- -->
+    <section id="screen-demo" class="screen">
+      <div class="demo-layout">
+        <div class="reader-wrap">
+          <div class="reader-toolbar">
+            <span class="muted small">Manual size:</span>
+            <button class="btn btn-sm" data-zoom="out">A−</button>
+            <button class="btn btn-sm" data-zoom="reset">Reset</button>
+            <button class="btn btn-sm" data-zoom="in">A+</button>
+            <span class="spacer"></span>
+            <span id="demo-font" class="mono small"></span>
+          </div>
+          <div class="reader-frame">
+            <div class="reader-pane" id="demo-pane"><article class="reader-content" id="demo-content"></article></div>
+            <div class="anchor-line" id="demo-anchor-line" hidden></div>
+          </div>
+        </div>
+        <aside class="panel">
+          <div class="cam-slot" data-cam-slot="demo"></div>
+          <div class="segmented" id="policy-switch" role="radiogroup" aria-label="Adaptation policy">
+            <button data-policy="static">Static</button>
+            <button data-policy="continuous">Continuous</button>
+            <button data-policy="discrete">Discrete</button>
+          </div>
+          <dl class="readouts">
+            <div><dt>Relative distance</dt><dd id="ro-distance" class="mono">–</dd></div>
+            <div><dt>Zone</dt><dd id="ro-zone">–</dd></div>
+            <div><dt>Text size</dt><dd id="ro-size" class="mono">–</dd></div>
+          </dl>
+          <div class="gauge" id="gauge">
+            <div class="gauge-zone zone-near"></div>
+            <div class="gauge-zone zone-mid"></div>
+            <div class="gauge-zone zone-far"></div>
+            <div class="gauge-marker"></div>
+          </div>
+          <div class="gauge-labels"><span>← closer (lean in)</span><span>farther (lean back) →</span></div>
+          <canvas id="sparkline" width="600" height="180" aria-label="Distance and text size over the last 20 seconds"></canvas>
+          <div class="legend"><span class="lg-dist">distance</span><span class="lg-size">text size</span></div>
+          <label class="check"><input type="checkbox" id="opt-anchoring" checked> Keep my reading position (anchoring)</label>
+          <label class="check"><input type="checkbox" id="opt-anchor-line"> Show anchor line</label>
+          <div class="row">
+            <a class="btn btn-sm" href="#/calibrate?next=demo">Recalibrate</a>
+          </div>
+          <p class="muted small">Shortcuts: 1 / 2 / 3 switch policy · Ctrl/⌘ + / − change size.</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- USER STUDY ------------------------------------------------------- -->
+    <section id="screen-study" class="screen">
+      <div class="study-view" data-view="start">
+        <div class="narrow">
+          <h2>User study</h2>
+          <p>Within-subjects study: each participant reads one passage with each of three interfaces (static, continuous, discrete). Condition order is counterbalanced from the participant number.</p>
+          <form id="study-form" class="form">
+            <label>Participant ID <input id="pid" required placeholder="P01" autocomplete="off"></label>
+            <label>Participant number <input id="pnum" type="number" min="1" required placeholder="1"></label>
+            <p id="order-preview" class="muted small"></p>
+            <label class="check"><input type="checkbox" id="consent" required> The participant has read the information sheet and agreed to take part.</label>
+            <button class="btn btn-primary" type="submit">Begin study →</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="study-view" data-view="intro" hidden>
+        <div class="narrow center">
+          <p class="eyebrow" id="intro-eyebrow"></p>
+          <h2 id="intro-title"></h2>
+          <div class="instructions">
+            <p>Read the passage at your normal pace. Afterward you will answer a few questions about it.</p>
+            <p>Prompts at the top of the screen will ask you to <b>sit upright</b>, <b>lean back</b> or <b>lean in</b>. Follow them, and keep reading.</p>
+            <p>If the text is hard to read, you may change its size with <b>A−</b> / <b>A+</b> (or Ctrl/⌘ + / −). You may also lean however you need to.</p>
+          </div>
+          <button id="btn-intro-start" class="btn btn-primary">Start reading</button>
+        </div>
+      </div>
+
+      <div class="study-view" data-view="read" hidden>
+        <div class="cue" id="cue">
+          <div class="cue-icon" id="cue-icon"></div>
+          <div class="cue-text"><b id="cue-title"></b><span id="cue-sub"></span></div>
+          <div class="cue-timer"><span id="cue-bar"></span></div>
+        </div>
+        <div class="reader-wrap study-reader">
+          <div class="reader-toolbar">
+            <span id="read-label" class="muted small"></span>
+            <span class="spacer"></span>
+            <button class="btn btn-sm" data-zoom="out">A−</button>
+            <button class="btn btn-sm" data-zoom="in">A+</button>
+            <button id="btn-done-reading" class="btn btn-primary btn-sm" disabled>Done reading</button>
+          </div>
+          <div class="reader-frame">
+            <div class="reader-pane" id="study-pane"><article class="reader-content" id="study-content"></article></div>
+          </div>
+        </div>
+        <div class="cam-slot cam-hidden" data-cam-slot="study"></div>
+      </div>
+
+      <div class="study-view" data-view="quiz" hidden>
+        <div class="narrow">
+          <h2>Questions about the passage</h2>
+          <form id="quiz-form" class="form"></form>
+        </div>
+      </div>
+
+      <div class="study-view" data-view="survey" hidden>
+        <div class="narrow wide">
+          <h2 id="survey-title">About this interface</h2>
+          <form id="survey-form" class="form"></form>
+        </div>
+      </div>
+
+      <div class="study-view" data-view="final" hidden>
+        <div class="narrow">
+          <h2>Last questions</h2>
+          <form id="final-form" class="form">
+            <p>Rank the three interfaces from the one you liked most to the one you liked least.</p>
+            <label>1st choice <select name="rank1" required></select></label>
+            <label>2nd choice <select name="rank2" required></select></label>
+            <label>3rd choice <select name="rank3" required></select></label>
+            <p id="rank-error" class="error" hidden>Choose each interface once.</p>
+            <label>Anything else you noticed? (optional)<textarea name="comments" rows="4"></textarea></label>
+            <button class="btn btn-primary" type="submit">Finish and save</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="study-view" data-view="done" hidden>
+        <div class="narrow center">
+          <h2>Thank you!</h2>
+          <p>The session data has been downloaded as a JSON file. Put it in <code>study-data/</code> and run the analysis script.</p>
+          <div id="done-summary" class="summary"></div>
+          <div class="row center">
+            <button id="btn-download-again" class="btn">Download data again</button>
+            <a class="btn btn-primary" href="#/study" id="btn-next-participant">Next participant</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Simulator control (shown only when the simulator is the distance source) -->
+  <div id="sim-panel" class="sim-panel" hidden>
+    <b>Simulator</b>
+    <label>Lean in <input type="range" id="sim-slider" min="0.6" max="2" step="0.01" value="1"> Lean back</label>
+    <span id="sim-value" class="mono">1.00×</span>
+    <span class="muted small">Keys: [ and ]</span>
+  </div>
+
+  <video id="video" playsinline muted></video>
+  <canvas id="overlay"></canvas>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

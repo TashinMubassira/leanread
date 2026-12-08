@@ -1,0 +1,6 @@
+# Study data contains participant responses: keep it out of the public repo
+study-data/*.json
+analysis/output/study/
+__pycache__/
+.DS_Store
+node_modules/
