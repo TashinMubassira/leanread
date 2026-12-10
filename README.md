@@ -190,6 +190,7 @@ Video frames are processed in the browser and are never recorded, stored or uplo
 
 - Relative distance from eye-corner spacing is affected by large head rotations and by glasses that hide the eye corners.
 - The MediaPipe model and fonts load from a CDN, so the first run needs internet.
+- So far LeanRead has been evaluated with the simulation and a single-participant pilot run by the author. A full study with participants unfamiliar with the system is still needed.
 - The simulation uses synthetic posture traces. Its numbers describe the policies’ mechanics, not human perception; the user study is needed for that.
 
 ## References
