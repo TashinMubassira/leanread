@@ -101,7 +101,7 @@ def build_blocks():
 
     add(("title", "LeanRead: Distance-Responsive Typography for Posture-Aware Reading"))
     add(("authors", "Taseen Mubassira"))
-    add(("affil", "CSE 518: Human-Computer Interaction · University of California, Riverside"))
+    add(("affil", "CSE 518: Human-Computer Interaction · Stony Brook University"))
     add(("abstract",
          "People rarely hold one posture while reading on a laptop: they lean in to concentrate and lean back to relax, yet on-screen text stays the same size. "
          "We present LeanRead, a browser-based system that estimates the reader’s relative viewing distance with the laptop’s built-in webcam and adapts the text size so that its visual angle stays approximately constant. "
