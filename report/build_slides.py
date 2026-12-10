@@ -137,7 +137,9 @@ def set_notes(slide, notes):
 
 
 def screenshot(slide, path, x, y, w):
-    h = w * 900 / 1440
+    from PIL import Image
+    iw, ih = Image.open(path).size
+    h = w * ih / iw
     box(slide, x - 0.06, y - 0.06, w + 0.12, h + 0.12, fill="FFFFFF", line=BORDER, radius=0.1)
     slide.shapes.add_picture(str(path), Inches(x), Inches(y), Inches(w), Inches(h))
     return h
@@ -150,13 +152,22 @@ def build_slide2(s):
     clear_slide(s, keep)
     set_title(s, "LEANREAD · 2 · RESEARCH APPROACH", "What I built: posture sets the text size")
 
-    # Left: live demo screenshot
+    # Left: live demo with the real webcam, plus the three calibration postures
     x0, y0, w0 = 0.95, 1.98, 6.15
-    h0 = screenshot(s, IMG / "demo-continuous-leanback.png", x0, y0, w0)
-    text(s, x0, y0 + h0 + 0.14, w0, 0.3,
-         [[("Live demo, leaning back: ", {"bold": True}),
-           ("the text grows; the dashed line marks the line being read.", {})]],
-         size=11.5, color=MUTED)
+    h0 = screenshot(s, IMG / "demo-webcam-leanback.png", x0, y0, w0)
+    ty, tw = y0 + h0 + 0.2, 1.42
+    th = tw * 570 / 760
+    for i, (img, lab, col) in enumerate([("webcam-leanin.png", "Lean in", ORANGE),
+                                         ("webcam-normal.png", "Normal", INK),
+                                         ("webcam-leanback.png", "Lean back", BLUE)]):
+        tx = x0 + i * (tw + 0.1)
+        s.shapes.add_picture(str(IMG / img), Inches(tx), Inches(ty), Inches(tw), Inches(th))
+        pill(s, tx + 0.06, ty + 0.06, 1.0, 0.22, lab, PAPER, color=col, size=9)
+    cx = x0 + 3 * (tw + 0.1) + 0.08
+    text(s, cx, ty - 0.02, x0 + w0 - cx, th + 0.1,
+         [[("My real webcam. ", {"bold": True, "color": INK}),
+           ("Leaning back, the text has grown to 27 px. Below: the orange line between my eyes gets shorter as I move back.", {})]],
+         size=10.5, color=MUTED)
 
     # Right: pipeline
     X, W = 7.55, 4.9
@@ -208,7 +219,7 @@ def build_slide3(s):
     keep = {sh.name for sh in s.shapes if sh.has_text_frame and (
         sh.is_placeholder or sh.text_frame.text.startswith(("LEANREAD ·", "LeanRead:")))}
     clear_slide(s, keep)
-    set_title(s, "LEANREAD · 4 · CONTRIBUTION & EVALUATION", "What’s new, and what the tests show")
+    set_title(s, "LEANREAD · 3 · CONTRIBUTION & EVALUATION", "What’s new, and what the tests show")
 
     # Row 1: contributions
     cards = [
@@ -266,48 +277,6 @@ def build_slide3(s):
     set_notes(s, NOTES[2])
 
 
-# --------------------------------------------------------------------------- webcam slide
-def build_webcam_slide(prs, template, position):
-    """New slide showing the system working with a real webcam, inserted at `position` (0-based)."""
-    import copy
-    s = prs.slides.add_slide(template.slide_layout)
-    for ph in list(s.placeholders):
-        ph._element.getparent().remove(ph._element)
-    for sh in template.shapes:  # kicker, title and footer from the template slide
-        if sh.has_text_frame and (sh.is_placeholder or sh.text_frame.text.startswith(("LEANREAD ·", "LeanRead:"))):
-            s.shapes._spTree.append(copy.deepcopy(sh._element))
-    ids = prs.slides._sldIdLst
-    el = ids[-1]
-    ids.remove(el)
-    ids.insert(position, el)
-    set_title(s, "LEANREAD · 3 · WORKING PROTOTYPE", "It works with a real webcam")
-
-    panels = [
-        ("Leaning in", ORANGE, ORANGE_SOFT, "webcam-leanin.png", "Face looks bigger → text shrinks"),
-        ("Sitting normally", INK, GREY_SOFT, "webcam-normal.png", "Calibrated reading posture"),
-        ("Leaning back", BLUE, BLUE_SOFT, "webcam-leanback.png", "Face looks smaller → text grows"),
-    ]
-    w, gap, x0, y0 = 3.73, 0.18, 0.9, 2.28
-    h = w * 570 / 760
-    for i, (label, col, soft, img, sub) in enumerate(panels):
-        x = x0 + i * (w + gap)
-        t = text(s, x, 1.88, w, 0.32, label, size=17, color=col, font=DISPLAY)
-        t.text_frame.paragraphs[0].runs[0].font.bold = True
-        box(s, x - 0.04, y0 - 0.04, w + 0.08, h + 0.08, fill="FFFFFF", line=BORDER, radius=0.1)
-        s.shapes.add_picture(str(IMG / img), Inches(x), Inches(y0), Inches(w), Inches(h))
-        pill(s, x, y0 + h + 0.14, w, 0.34, sub, soft, size=12)
-
-    box(s, 0.9, 5.74, 11.55, 0.88, fill=INK, line=None, radius=0.14)
-    t = text(s, 1.15, 5.92, 2.3, 0.3, "What the camera sees", size=14, color=PEACH)
-    t.text_frame.paragraphs[0].runs[0].font.bold = True
-    text(s, 3.55, 5.86, 8.7, 0.7,
-         [[("Dots: ", {"bold": True}), ("face landmarks, found right in the browser (video is never saved).", {})],
-          [("Orange line: ", {"bold": True}),
-           ("the distance between the outer eye corners. The shorter it gets, the farther away I am.", {})]],
-         size=13, color=PAPER, spacing=3)
-    set_notes(s, WEBCAM_NOTES)
-    return s
-
 
 # --------------------------------------------------------------------------- notes
 NOTES = [
@@ -326,7 +295,8 @@ NOTES = [
     "So here’s what I built. LeanRead runs in the web browser and uses the webcam that’s already on the laptop.\n\n"
     "Step one: it finds the face. The video never leaves the computer and is never saved.\n\n"
     "Step two: it measures how far away the face is. It compares the space between the eyes now with the "
-    "space when sitting upright. At the start, each person shows it three postures: upright, leaning in and leaning back.\n\n"
+    "space when sitting upright. At the start, each person shows it three postures: upright, leaning in and leaning back. "
+    "These pictures are from my real webcam: as I lean back, the orange line between my eyes gets shorter.\n\n"
     "Step three: it smooths the readings, so tiny movements don’t make the text jump.\n\n"
     "Step four: it picks a text size. Leaning back makes the text bigger. Leaning in makes it smaller. "
     "But every size change moves the words around. So I added anchoring. It keeps the line being read in the same spot on the screen.\n\n"
@@ -351,14 +321,6 @@ NOTES = [
     "Thank you!",
 ]
 
-WEBCAM_NOTES = (
-    "(~25 seconds)\n"
-    "Here is LeanRead working with my real webcam. These are three pictures of me during calibration.\n\n"
-    "The small dots are points on my face. LeanRead finds them right in the browser. "
-    "The orange line connects the outer corners of my eyes.\n\n"
-    "When I lean in, my face looks bigger, so the line gets longer. When I lean back, my face looks smaller, "
-    "so the line gets shorter. That is how LeanRead knows how far away I am, and it changes the text size to match."
-)
 
 
 def main():
@@ -371,7 +333,6 @@ def main():
     set_notes(s1, NOTES[0])
     build_slide2(s2)
     build_slide3(s3)
-    build_webcam_slide(prs, s2, position=2)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     prs.save(a.out)
     print("wrote", a.out)

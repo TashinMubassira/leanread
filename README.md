@@ -6,7 +6,9 @@ LeanRead is a browser-based research prototype that uses a laptop’s built-in w
 
 **Report:** [report/output/LeanRead_Report.pdf](report/output/LeanRead_Report.pdf) · **Slides:** [report/output/LeanRead_Slides.pdf](report/output/LeanRead_Slides.pdf)
 
-![Live demo: continuous policy while leaning back, with the reading-anchor line shown](docs/images/demo-continuous-leanback.png)
+![Live demo with a real webcam: leaning in shrinks the text (left), leaning back grows it (right)](docs/images/demo-webcam-pair.png)
+
+*Live demo with a real webcam (continuous policy): leaning in, the text shrinks to 14.5 px; leaning back, it grows to 27 px.*
 
 ---
 
@@ -64,6 +66,8 @@ python3 analysis/analyze.py                  # reads study-data/*.json
 
 **Distance.** For each video frame, the outer eye corners (landmarks 33 and 263) give an apparent eye distance *d* in pixels. Apparent size is inversely proportional to distance, so the relative viewing distance is *r = d_upright / d*: 1.0 when upright, above 1 when leaning back, below 1 when leaning in.
 
+![Calibration with a real webcam: the eye-corner line gets shorter as the reader leans back](docs/images/webcam-postures.png)
+
 **Smoothing.** *r* passes through a One Euro filter (min cutoff 0.8 Hz, β 0.4). If the face is lost, the last value is held.
 
 **Policies** (`js/policies.js`). The ideal text scale is *r* itself, because that keeps the text’s visual angle constant.
@@ -115,8 +119,10 @@ leanread/
 ├── docs/
 │   ├── STUDY_PROTOCOL.md   Experimenter script for running a session
 │   ├── make_architecture.py  Draws the architecture diagram
-│   └── images/             Screenshots and diagrams used in this README and the report
-└── package.json            npm scripts: start, test, simulate
+│   └── images/             Screenshots (real webcam and simulator) and diagrams used in this README, the report and the slides
+├── package.json            npm scripts: start, test, simulate
+├── LICENSE                 MIT license
+└── README.md               This file
 ```
 
 The core logic (`filters.js`, `distance.js`, `policies.js`, `protocol.js`) does not touch the DOM, so the browser, the unit tests and the offline simulation all run exactly the same code.
@@ -145,7 +151,13 @@ Simulation results (40 runs, seed 518; synthetic data, not participants):
 
 Holding still on a zone boundary, discrete *without* hysteresis flickers about 74 times a minute; with hysteresis and dwell it stays at 0. Full table: `analysis/output/simulation_results.md`.
 
-## Report and slides
+## Report, slides and video
+
+- **Research report:** [report/output/LeanRead_Report.pdf](report/output/LeanRead_Report.pdf) (also `.docx` and `.html`): the prototype, the rationale behind it, the technical evaluation and the user-study design.
+- **Slides (3):** [report/output/LeanRead_Slides.pdf](report/output/LeanRead_Slides.pdf) and `.pptx`, with speaker notes.
+- **Demo video:** submitted separately (too large for GitHub).
+
+Both documents are generated from the results files, so their numbers always match the data:
 
 ```bash
 pip install python-docx python-pptx
