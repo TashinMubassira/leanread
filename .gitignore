@@ -4,3 +4,7 @@ analysis/output/study/
 __pycache__/
 .DS_Store
 node_modules/
+
+# Personal webcam photos and the builds that use them (kept local, never published)
+docs/images/private/
+report/output_private/

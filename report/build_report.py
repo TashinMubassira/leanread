@@ -26,6 +26,8 @@ OUT = ROOT / "report" / "output"
 SIM = ROOT / "analysis" / "output"
 STUDY = SIM / "study"
 IMG = ROOT / "docs" / "images"
+PRIVATE = IMG / "private"   # personal webcam photos: git-ignored, used only with --photos
+PHOTOS = False              # set by --photos
 FIG = SIM / "figures"
 CHROME = os.environ.get("CHROME_PATH", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 
@@ -146,9 +148,13 @@ def build_blocks():
     add(("eq", "r = d_upright / d"))
     add(p("where *r* = 1 when upright, *r* > 1 when leaning back and *r* < 1 when leaning in. Because only a ratio is needed, no camera intrinsics, face-size assumptions or extra hardware are required. Video frames are processed locally and are never recorded or transmitted."))
     add(("h2", "3.2 Calibration"))
-    add(p("Before use, the reader holds three postures (upright, lean in, lean back) for two seconds each, and LeanRead records the median eye distance for each. This yields the reference distance *d_upright* and the relative distances of the lean-in and lean-back postures, *r_near* and *r_far*. Zone thresholds are placed at the geometric means between adjacent postures (√r_near and √r_far), because distance is a ratio scale. If a captured posture is not distinct from upright (within 5%), a default (0.80 or 1.35) is used. The reader also chooses a comfortable base font size while upright (18 px by default). Figures 2 and 3 show calibration with a real webcam."))
-    add(("fig", IMG / "calibration-webcam.png", "The calibration screen with a real webcam. Left: the three postures, each captured for two seconds, and the choice of base text size. Right: the camera view with the face landmarks (dots) and the distance between the outer eye corners (orange line) that LeanRead uses to estimate viewing distance, with the live relative distance below.", 1.0))
-    add(("fig", IMG / "webcam-postures.png", "The same reader leaning in, sitting normally and leaning back. As the reader moves away, the face appears smaller, the eye-corner line gets shorter, and the estimated relative distance rises (0.72×, 1.18×, 1.57×). Values are relative to the upright posture captured during calibration.", 1.0))
+    add(p("Before use, the reader holds three postures (upright, lean in, lean back) for two seconds each, and LeanRead records the median eye distance for each. This yields the reference distance *d_upright* and the relative distances of the lean-in and lean-back postures, *r_near* and *r_far*. Zone thresholds are placed at the geometric means between adjacent postures (√r_near and √r_far), because distance is a ratio scale. If a captured posture is not distinct from upright (within 5%), a default (0.80 or 1.35) is used. The reader also chooses a comfortable base font size while upright (18 px by default). "
+          + ("Figures ‹cal› and ‹postures› show calibration with a real webcam." if PHOTOS else "Figure ‹cal› shows the calibration screen.")))
+    if PHOTOS:
+        add(("fig", PRIVATE / "calibration-webcam.png", "The calibration screen with a real webcam. Left: the three postures, each captured for two seconds, and the choice of base text size. Right: the camera view with the face landmarks (dots) and the distance between the outer eye corners (orange line) that LeanRead uses to estimate viewing distance, with the live relative distance below.", 1.0))
+        add(("fig", PRIVATE / "webcam-postures.png", "The same reader leaning in, sitting normally and leaning back. As the reader moves away, the face appears smaller, the eye-corner line gets shorter, and the estimated relative distance rises (0.72×, 1.18×, 1.57×). Values are relative to the upright posture captured during calibration.", 1.0))
+    else:
+        add(("fig", IMG / "calibration.png", "The calibration screen. Left: the three postures, each captured for two seconds, and the choice of base text size. Right: the camera view (here the built-in simulator, which draws a stand-in face) with the eye-corner line and the live relative distance.", 0.82))
     add(("h2", "3.3 Smoothing"))
     add(p(f"The relative distance passes through a One Euro filter {cite('casiez2012')} (minimum cutoff 0.8 Hz, β = 0.4, derivative cutoff 1 Hz). When the face is temporarily lost, the last estimate is held, so the text does not jump."))
     add(("h2", "3.4 Adaptation policies"))
@@ -159,12 +165,16 @@ def build_blocks():
           ["Continuous", "s moves toward clamp(r, r_near, 1.2·r_far)", "4% deadband before moving; at most 0.5× scale change per second; 0.5 px quantization"],
           ["Discrete", "s = r_near, 1, or r_far for the near / mid / far zone", "±4% hysteresis around thresholds; a new zone must persist for 700 ms"]],
          [0.18, 0.40, 0.42]))
-    add(p("The continuous policy follows distance closely but changes size often. The discrete policy changes size only when the reader moves into a different zone, producing a few larger jumps. Both reach the same sizes at the three calibrated postures, so differences between them reflect the adaptation strategy, not the target sizes. Figure 4 shows the continuous policy responding to a real reader."))
+    add(p("The continuous policy follows distance closely but changes size often. The discrete policy changes size only when the reader moves into a different zone, producing a few larger jumps. Both reach the same sizes at the three calibrated postures, so differences between them reflect the adaptation strategy, not the target sizes. "
+          + ("Figure ‹demo› shows the continuous policy responding to a real reader." if PHOTOS else "Figure ‹demo› shows the live demo under the continuous policy.")))
     add(("h2", "3.5 Reading-position anchoring"))
     add(p(f"Every size change reflows the text, so the line being read would otherwise move, often off the screen. Before each resize, LeanRead finds the exact character under an anchor line one third of the way down the reading pane (via the browser’s caret-from-point API, skipping whitespace at line breaks). After the resize, it scrolls the pane so that the same character is back under the anchor line. The browser’s built-in scroll anchoring {cite('w3c_anchoring')} is disabled for the pane so that the two mechanisms do not interfere, and a reader who has not yet scrolled stays at the top of the text."))
-    add(("fig", IMG / "demo-webcam-pair.png", "The live demo with a real webcam under the continuous policy. Left: leaning in (relative distance 0.69×, near zone), the text shrinks to 14.5 px. Right: leaning back (1.49×, far zone), the text grows to 27 px. The side panel shows the camera view with the eye-corner line, the policy switcher, live distance, zone and text size, a gauge with the calibrated zones, and a 20-second plot of distance (dark) and text size (orange).", 1.0))
+    if PHOTOS:
+        add(("fig", PRIVATE / "demo-webcam-pair.png", "The live demo with a real webcam under the continuous policy. Left: leaning in (relative distance 0.69×, near zone), the text shrinks to 14.5 px. Right: leaning back (1.49×, far zone), the text grows to 27 px. The side panel shows the camera view with the eye-corner line, the policy switcher, live distance, zone and text size, a gauge with the calibrated zones, and a 20-second plot of distance (dark) and text size (orange).", 1.0))
+    else:
+        add(("fig", IMG / "demo-continuous-leanback.png", "The live demo while the (simulated) reader leans back under the continuous policy. Right panel: camera view, policy switcher, live distance, zone and text size, a gauge with the calibrated zones, and a 20-second plot of distance (dark) and text size (orange). The dashed line is the reading anchor.", 0.82))
     add(("h2", "3.6 Study mode and implementation"))
-    add(p("Besides the live demo, LeanRead includes a complete study mode (Figure 5). An experimenter enters a participant ID and number, which selects one of the six orders of the three conditions; the participant calibrates, completes a short practice, and then reads one passage per condition while posture cues (sit upright, lean back, lean in; 20 s each) appear at the top of the screen with an audio chime. Ctrl/⌘ + and − and ctrl-scroll are intercepted so that manual zooming is handled, and logged, by LeanRead instead of the browser. A camera-free simulator replaces the webcam with a slider for automated testing; Figures 2–4 were captured with the laptop’s real built-in webcam."))
+    add(p("Besides the live demo, LeanRead includes a complete study mode (Figure ‹study›). An experimenter enters a participant ID and number, which selects one of the six orders of the three conditions; the participant calibrates, completes a short practice, and then reads one passage per condition while posture cues (sit upright, lean back, lean in; 20 s each) appear at the top of the screen with an audio chime. Ctrl/⌘ + and − and ctrl-scroll are intercepted so that manual zooming is handled, and logged, by LeanRead instead of the browser. " + ("A camera-free simulator replaces the webcam with a slider for automated testing; Figures ‹cal›–‹demo› were captured with the laptop’s real built-in webcam." if PHOTOS else "A camera-free simulator replaces the webcam with a slider for automated testing and for the screenshots in this paper.")))
     add(("fig", IMG / "study-reading.png", "Study mode during a trial: the posture cue (top) asks the participant to lean back; the timer bar shows when the next cue appears. Conditions are shown only as “Interface 1–3.”", 0.82))
     add(p("The prototype consists of about 2,400 lines of JavaScript, HTML and CSS, plus about 1,000 lines of tests and analysis code. The distance, filter, policy and protocol modules do not depend on the browser, so the same code runs in the browser, in 22 unit tests and in the offline simulation. End-to-end tests drive the full application in headless Chrome. The source code is available at https://github.com/TashinMubassira/leanread."))
 
@@ -181,10 +191,10 @@ def build_blocks():
     add(("table", f"Table 2. Simulation results (mean ± SD over {RUNS} runs). “Boundary” = resizes per minute while holding still on the mid/far threshold.",
          ["Policy", "Resize episodes / min", "Resizes / min while still", "Boundary resizes / min", "Time legible (%)", "Legibility error (%)", "Latency (s)"], rows,
          [0.22, 0.12, 0.13, 0.12, 0.13, 0.13, 0.15]))
-    add(p(f"Table 2 and Figure 6 show a clear trade-off. Static text was within 15% of the ideal size only {m('static','time_legible_pct')}% of the time, essentially only while the reader sat upright. The continuous policy was the most accurate ({m('continuous','time_legible_pct')}% legible, {m('continuous','legibility_error_pct')}% mean error) and the fastest of the two main policies ({m('continuous','mean_latency_s',2)} s), but it changed the text {m('continuous','resize_events_per_min')} times per minute in {m('continuous','resize_episodes_per_min')} episodes, and {m('continuous','steady_resizes_per_min')} times per minute even while the reader held a posture, because sway occasionally exceeded the deadband. The discrete policy changed the text only {m('discrete','resize_episodes_per_min')} times per minute, essentially once per posture change, and almost never during steady postures ({m('discrete','steady_resizes_per_min',2)} per minute), at the cost of slightly lower accuracy ({m('discrete','time_legible_pct')}% legible) and higher latency ({m('discrete','mean_latency_s',2)} s), mainly due to its 700 ms dwell time."))
+    add(p(f"Table 2 and Figure ‹trace› show a clear trade-off. Static text was within 15% of the ideal size only {m('static','time_legible_pct')}% of the time, essentially only while the reader sat upright. The continuous policy was the most accurate ({m('continuous','time_legible_pct')}% legible, {m('continuous','legibility_error_pct')}% mean error) and the fastest of the two main policies ({m('continuous','mean_latency_s',2)} s), but it changed the text {m('continuous','resize_events_per_min')} times per minute in {m('continuous','resize_episodes_per_min')} episodes, and {m('continuous','steady_resizes_per_min')} times per minute even while the reader held a posture, because sway occasionally exceeded the deadband. The discrete policy changed the text only {m('discrete','resize_episodes_per_min')} times per minute, essentially once per posture change, and almost never during steady postures ({m('discrete','steady_resizes_per_min',2)} per minute), at the cost of slightly lower accuracy ({m('discrete','time_legible_pct')}% legible) and higher latency ({m('discrete','mean_latency_s',2)} s), mainly due to its 700 ms dwell time."))
     add(("fig", FIG / "sim_trace.png", "One simulated session. Top: true and estimated (filtered) relative distance; shaded bands mark lean-back (blue) and lean-in (orange) cues. Bottom: rendered font size under each policy.", 0.92))
     add(("fig", FIG / "sim_tradeoff.png", "Responsiveness versus visual stability: legibility error against resize episodes per minute (log scale; error bars are SD across runs).", 0.7))
-    add(p(f"The ablations show what the stabilizing mechanisms buy. Removing the deadband and rate limit from the continuous policy barely improved accuracy but increased resizes during steady postures from {m('continuous','steady_resizes_per_min')} to {m('continuous_no_deadband','steady_resizes_per_min')} per minute; the deadband therefore removes about {steady_drop:.0f}% of these reflows. Removing hysteresis and dwell from the discrete policy made it {lat_cost:.1f} s faster and slightly more accurate during the scripted posture changes, but when the reader held still on a zone threshold it flickered between sizes {B['discrete_no_hysteresis']:.1f} times per minute, compared with {B['discrete']:.1f} for the full discrete policy and {B['continuous']:.1f} for the continuous policy (Figure 7)."))
+    add(p(f"The ablations show what the stabilizing mechanisms buy. Removing the deadband and rate limit from the continuous policy barely improved accuracy but increased resizes during steady postures from {m('continuous','steady_resizes_per_min')} to {m('continuous_no_deadband','steady_resizes_per_min')} per minute; the deadband therefore removes about {steady_drop:.0f}% of these reflows. Removing hysteresis and dwell from the discrete policy made it {lat_cost:.1f} s faster and slightly more accurate during the scripted posture changes, but when the reader held still on a zone threshold it flickered between sizes {B['discrete_no_hysteresis']:.1f} times per minute, compared with {B['discrete']:.1f} for the full discrete policy and {B['continuous']:.1f} for the continuous policy (Figure ‹tradeoff›)."))
     add(("fig", FIG / "sim_bars.png", "Time legible, resizes while holding a posture, and resizes while holding still on a zone boundary, for the main policies and the two ablations (mean ± SD).", 1.0))
     add(("h2", "4.3 Reading-position anchoring"))
     add(p("An automated end-to-end test drove the live demo in headless Chrome. At three scroll positions, it marked the character under the anchor line, made the simulated reader lean back (text grew) and then lean in (text shrank), and measured how far the marked character moved on screen. With anchoring, the character moved at most 10 px (continuous: 0–10 px; discrete: 0–1 px). Without anchoring, it moved 141–1,360 px; with a reading pane about 760 px tall, the line being read usually left the screen entirely. Anchoring is therefore necessary for any distance-responsive typography, regardless of policy."))
@@ -262,7 +272,7 @@ def study_results_blocks():
     blocks = []
     if simulated:
         blocks.append(("todo", "WARNING: the study data includes simulator sessions. Remove them from study-data/ before reporting results."))
-    blocks.append(p(f"{len(participants)} participants completed all three conditions. Table 3 summarizes the measures by condition; Figure 9 shows their distributions."))
+    blocks.append(p(f"{len(participants)} participants completed all three conditions. Table 3 summarizes the measures by condition; Figure ‹measures› shows their distributions."))
     rows = []
     for key, (label, _) in MEASURES.items():
         if key not in trials[0]:
@@ -569,12 +579,39 @@ def render_pdf(html_path, pdf_path):
                     f"--print-to-pdf={pdf_path}", html_path.as_uri()], check=True, capture_output=True)
 
 
+FIG_KEYS = {"architecture": "arch", "calibration": "cal", "calibration-webcam": "cal", "webcam-postures": "postures",
+            "demo-webcam-pair": "demo", "demo-continuous-leanback": "demo", "study-reading": "study",
+            "sim_trace": "trace", "sim_tradeoff": "tradeoff", "sim_bars": "bars", "measures": "measures"}
+
+
+def number_figures(blocks):
+    """Replace ‹key› tokens with the figure numbers the renderers will assign."""
+    nums = {}
+    for blk in blocks:
+        if blk[0] == "fig":
+            nums[FIG_KEYS.get(Path(blk[1]).stem, Path(blk[1]).stem)] = len(nums) + 1
+
+    def sub(x):
+        if isinstance(x, str):
+            return re.sub(r"‹(\w+)›", lambda m: str(nums[m.group(1)]), x)
+        if isinstance(x, (list, tuple)):
+            return type(x)(sub(y) for y in x)
+        return x
+    return [sub(blk) for blk in blocks]
+
+
 def main():
+    global PHOTOS, OUT
     ap = argparse.ArgumentParser()
     ap.add_argument("--pdf", action="store_true", help="also render a PDF with Google Chrome")
+    ap.add_argument("--photos", action="store_true", help="use the personal webcam photos in docs/images/private")
+    ap.add_argument("--out", help="output folder (default: report/output)")
     args = ap.parse_args()
+    PHOTOS = args.photos
+    if args.out:
+        OUT = Path(args.out).resolve()
     OUT.mkdir(parents=True, exist_ok=True)
-    blocks = build_blocks()
+    blocks = number_figures(build_blocks())
     html_path = OUT / "LeanRead_Report.html"
     render_html(blocks, html_path)
     render_docx(blocks, OUT / "LeanRead_Report.docx")

@@ -6,9 +6,9 @@ LeanRead is a browser-based research prototype that uses a laptop’s built-in w
 
 **Report:** [report/output/LeanRead_Report.pdf](report/output/LeanRead_Report.pdf) · **Slides:** [report/output/LeanRead_Slides.pdf](report/output/LeanRead_Slides.pdf)
 
-![Live demo with a real webcam: leaning in shrinks the text (left), leaning back grows it (right)](docs/images/demo-webcam-pair.png)
+![Live demo: continuous policy while leaning back, with the reading-anchor line shown](docs/images/demo-continuous-leanback.png)
 
-*Live demo with a real webcam (continuous policy): leaning in, the text shrinks to 14.5 px; leaning back, it grows to 27 px.*
+*Live demo (screenshot taken with the built-in simulator): leaning back, the continuous policy has grown the text; the dashed line marks the line being read.*
 
 ---
 
@@ -66,8 +66,6 @@ python3 analysis/analyze.py                  # reads study-data/*.json
 
 **Distance.** For each video frame, the outer eye corners (landmarks 33 and 263) give an apparent eye distance *d* in pixels. Apparent size is inversely proportional to distance, so the relative viewing distance is *r = d_upright / d*: 1.0 when upright, above 1 when leaning back, below 1 when leaning in.
 
-![Calibration with a real webcam: the eye-corner line gets shorter as the reader leans back](docs/images/webcam-postures.png)
-
 **Smoothing.** *r* passes through a One Euro filter (min cutoff 0.8 Hz, β 0.4). If the face is lost, the last value is held.
 
 **Policies** (`js/policies.js`). The ideal text scale is *r* itself, because that keeps the text’s visual angle constant.
@@ -119,7 +117,7 @@ leanread/
 ├── docs/
 │   ├── STUDY_PROTOCOL.md   Experimenter script for running a session
 │   ├── make_architecture.py  Draws the architecture diagram
-│   └── images/             Screenshots (real webcam and simulator) and diagrams used in this README, the report and the slides
+│   └── images/             Screenshots and diagrams used in this README, the report and the slides
 ├── package.json            npm scripts: start, test, simulate
 ├── LICENSE                 MIT license
 └── README.md               This file
@@ -164,6 +162,8 @@ pip install python-docx python-pptx
 python3 report/build_report.py --pdf   # → report/output/LeanRead_Report.{html,docx,pdf}
 python3 report/build_slides.py         # → report/output/LeanRead_Slides.pptx
 ```
+
+The published report and slides use simulator screenshots. The author’s copies with real-webcam photos are built locally with `--photos` from images in `docs/images/private/`, which is not part of this repository.
 
 The report reads its numbers from `analysis/output/`. After a user study, run `analysis/analyze.py` first; the report’s user-study section then fills in automatically.
 

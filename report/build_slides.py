@@ -17,6 +17,8 @@ from pptx.util import Inches, Pt
 
 ROOT = Path(__file__).resolve().parent.parent
 IMG = ROOT / "docs" / "images"
+PRIVATE = IMG / "private"   # personal webcam photos: git-ignored, used only with --photos
+PHOTOS = False
 
 INK, MUTED, KICKER = "18263A", "5F6670", "A9481A"
 BLUE, ORANGE, GREY = "2B6CB0", "D9692A", "6B6F76"
@@ -152,16 +154,31 @@ def build_slide2(s):
     clear_slide(s, keep)
     set_title(s, "LEANREAD · 2 · RESEARCH APPROACH", "What I built: posture sets the text size")
 
-    # Left: live demo with the real webcam, plus the three calibration postures
     x0, y0, w0 = 0.95, 1.98, 6.15
-    h0 = screenshot(s, IMG / "demo-webcam-leanback.png", x0, y0, w0)
+    if not PHOTOS:  # public version: simulator screenshot
+        h0 = screenshot(s, IMG / "demo-continuous-leanback.png", x0, y0, w0)
+        text(s, x0, y0 + h0 + 0.14, w0, 0.3,
+             [[("Live demo, leaning back: ", {"bold": True}),
+               ("the text grows; the dashed line marks the line being read.", {})]],
+             size=11.5, color=MUTED)
+    else:
+        demo_with_photos(s, x0, y0, w0)
+
+    # Right: pipeline
+    build_pipeline(s)
+    set_notes(s, NOTES[1] if PHOTOS else NOTES[1].replace(WEBCAM_LINE, ""))
+
+
+def demo_with_photos(s, x0, y0, w0):
+    """Left side of slide 2: live demo with the real webcam, plus the three calibration postures."""
+    h0 = screenshot(s, PRIVATE / "demo-webcam-leanback.png", x0, y0, w0)
     ty, tw = y0 + h0 + 0.2, 1.42
     th = tw * 570 / 760
     for i, (img, lab, col) in enumerate([("webcam-leanin.png", "Lean in", ORANGE),
                                          ("webcam-normal.png", "Normal", INK),
                                          ("webcam-leanback.png", "Lean back", BLUE)]):
         tx = x0 + i * (tw + 0.1)
-        s.shapes.add_picture(str(IMG / img), Inches(tx), Inches(ty), Inches(tw), Inches(th))
+        s.shapes.add_picture(str(PRIVATE / img), Inches(tx), Inches(ty), Inches(tw), Inches(th))
         pill(s, tx + 0.06, ty + 0.06, 1.0, 0.22, lab, PAPER, color=col, size=9)
     cx = x0 + 3 * (tw + 0.1) + 0.08
     text(s, cx, ty - 0.02, x0 + w0 - cx, th + 0.1,
@@ -169,7 +186,8 @@ def build_slide2(s):
            ("Leaning back, the text has grown to 27 px. Below: the orange line between my eyes gets shorter as I move back.", {})]],
          size=10.5, color=MUTED)
 
-    # Right: pipeline
+
+def build_pipeline(s):
     X, W = 7.55, 4.9
     text(s, X, 1.9, W, 0.26, "HOW IT WORKS", size=12, color=BLUE, font=BODY)
     s.shapes[-1].text_frame.paragraphs[0].runs[0].font.bold = True
@@ -210,8 +228,6 @@ def build_slide2(s):
         pill(s, X, y, 1.35, 0.3, name, fill, size=11.5)
         text(s, X + 1.5, y + 0.02, W - 1.5, 0.3, rule, size=12.5, anchor=MSO_ANCHOR.MIDDLE)
         y += 0.38
-
-    set_notes(s, NOTES[1])
 
 
 # --------------------------------------------------------------------------- slide 3
@@ -279,6 +295,8 @@ def build_slide3(s):
 
 
 # --------------------------------------------------------------------------- notes
+WEBCAM_LINE = " These pictures are from my real webcam: as I lean back, the orange line between my eyes gets shorter."
+
 NOTES = [
     # Slide 1, ~45 s
     "(~45 seconds)\n"
@@ -295,8 +313,8 @@ NOTES = [
     "So here’s what I built. LeanRead runs in the web browser and uses the webcam that’s already on the laptop.\n\n"
     "Step one: it finds the face. The video never leaves the computer and is never saved.\n\n"
     "Step two: it measures how far away the face is. It compares the space between the eyes now with the "
-    "space when sitting upright. At the start, each person shows it three postures: upright, leaning in and leaning back. "
-    "These pictures are from my real webcam: as I lean back, the orange line between my eyes gets shorter.\n\n"
+    "space when sitting upright. At the start, each person shows it three postures: upright, leaning in and leaning back."
+    + WEBCAM_LINE + "\n\n"
     "Step three: it smooths the readings, so tiny movements don’t make the text jump.\n\n"
     "Step four: it picks a text size. Leaning back makes the text bigger. Leaning in makes it smaller. "
     "But every size change moves the words around. So I added anchoring. It keeps the line being read in the same spot on the screen.\n\n"
@@ -327,7 +345,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", default=str(ROOT / "report" / "assets" / "proposal_slides.pptx"))
     ap.add_argument("--out", default=str(ROOT / "report" / "output" / "LeanRead_Slides.pptx"))
+    ap.add_argument("--photos", action="store_true", help="use the personal webcam photos in docs/images/private")
     a = ap.parse_args()
+    global PHOTOS
+    PHOTOS = a.photos
     prs = Presentation(a.base)
     s1, s2, s3 = prs.slides
     set_notes(s1, NOTES[0])
