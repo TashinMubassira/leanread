@@ -95,10 +95,13 @@ def pill(slide, x, y, w, h, label, fill, color=INK, size=12):
     tf.vertical_anchor = MSO_ANCHOR.MIDDLE
     p = tf.paragraphs[0]
     p.alignment = PP_ALIGN.CENTER
-    r = p.add_run()
-    r.text = label
-    r.font.name, r.font.size, r.font.bold = BODY, Pt(size), True
-    r.font.color.rgb = rgb(color)
+    for i, line in enumerate(label.split("\n")):
+        if i:
+            p.add_line_break()
+        r = p.add_run()
+        r.text = line
+        r.font.name, r.font.size, r.font.bold = BODY, Pt(size), True
+        r.font.color.rgb = rgb(color)
     return s
 
 
@@ -252,13 +255,13 @@ def build_slide3(s):
     text(s, 1.15, 5.36, 1.8, 0.3, "User study", size=14, color=PEACH)
     s.shapes[-1].text_frame.paragraphs[0].runs[0].font.bold = True
     text(s, 1.15, 5.68, 8.3, 0.7,
-         [[("Protocol built and tested: ", {"bold": True}),
+         [[("Built and ready: ", {"bold": True}),
            ("all 3 interfaces, posture cues every 20 s, counterbalanced order. "
-            "Pilot run by me; a full study with more people is next.", {})],
+            "Next step: run it with participants.", {})],
           [("Measures: reading speed, comprehension, manual zooms, posture compensation, "
             "comfort, distraction, usability.", {"color": "C9D2DD", "size": 12})]],
          size=13, color=PAPER, spacing=3)
-    pill(s, 9.85, 5.62, 2.35, 0.38, "Pilot: 1 participant", PEACH, size=12)
+    pill(s, 9.55, 5.55, 2.65, 0.52, "Prediction: discrete >\ncontinuous > static", PEACH, size=11.5)
 
     set_notes(s, NOTES[2])
 
@@ -342,8 +345,9 @@ NOTES = [
     "The discrete version almost never changed while sitting still, but it was a little slower. "
     "Anchoring kept the line within ten pixels. Without it, the line jumped off the screen.\n\n"
     "I also built a full user study, where people try all three versions while following posture cues. "
-    "I could not recruit participants in time, so I ran it myself as a pilot. It showed the whole study works from start to finish. "
-    "A full study with more people is the next step.\n\n"
+    "Based on the simulation, I expect people to prefer both adaptive versions over normal text, "
+    "and the discrete version most of all, because it stays still while sitting still. "
+    "Running the study with people is the next step.\n\n"
     "Thank you!",
 ]
 
