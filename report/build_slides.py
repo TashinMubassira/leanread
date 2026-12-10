@@ -252,13 +252,13 @@ def build_slide3(s):
     text(s, 1.15, 5.36, 1.8, 0.3, "User study", size=14, color=PEACH)
     s.shapes[-1].text_frame.paragraphs[0].runs[0].font.bold = True
     text(s, 1.15, 5.68, 8.3, 0.7,
-         [[("Built and ready: ", {"bold": True}),
-           ("each person reads with all 3 interfaces while following posture cues every 20 s; "
-            "order is counterbalanced.", {})],
+         [[("Protocol built and tested: ", {"bold": True}),
+           ("all 3 interfaces, posture cues every 20 s, counterbalanced order. "
+            "Pilot run by me; a full study with more people is next.", {})],
           [("Measures: reading speed, comprehension, manual zooms, posture compensation, "
             "comfort, distraction, usability.", {"color": "C9D2DD", "size": 12})]],
          size=13, color=PAPER, spacing=3)
-    pill(s, 9.85, 5.62, 2.35, 0.38, "Results: in progress", PEACH, size=12)
+    pill(s, 9.85, 5.62, 2.35, 0.38, "Pilot: 1 participant", PEACH, size=12)
 
     set_notes(s, NOTES[2])
 
@@ -341,8 +341,9 @@ NOTES = [
     "The continuous version was the most accurate, but it changed size about eleven times a minute, even when sitting still. "
     "The discrete version almost never changed while sitting still, but it was a little slower. "
     "Anchoring kept the line within ten pixels. Without it, the line jumped off the screen.\n\n"
-    "Next, people will try all three versions while following posture cues, in a different order for each person. "
-    "I’ll measure reading speed, zooming, comfort and distraction.\n\n"
+    "I also built a full user study, where people try all three versions while following posture cues. "
+    "I could not recruit participants in time, so I ran it myself as a pilot. It showed the whole study works from start to finish. "
+    "A full study with more people is the next step.\n\n"
     "Thank you!",
 ]
 

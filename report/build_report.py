@@ -109,8 +109,9 @@ def build_blocks():
          "LeanRead also anchors the reader’s position when text reflows. "
          f"A simulation that runs the system’s own policy code on {RUNS} synthetic posture traces reveals a clear responsiveness–stability trade-off: the continuous policy kept text within 15% of the ideal size {m('continuous','time_legible_pct')}% of the time but resized it {m('continuous','steady_resizes_per_min')} times per minute even while the reader held still, whereas the discrete policy reached {m('discrete','time_legible_pct')}% with almost no resizes during steady postures. "
          "Reading-position anchoring limited the displacement of the line being read to at most 10 px, versus 141–1,360 px without it. "
-         "We also contribute a counterbalanced within-subjects study comparing both policies with static text."))
-    add(("todo", "After running the user study: add one or two sentences to the abstract summarizing the main user-study findings (see Section 5.6)."))
+         "We also contribute a ready-to-run, counterbalanced within-subjects study toolkit comparing both policies with static text, and report a single-participant pilot run by the author."))
+    if (STUDY / "trials.csv").exists():
+        add(("todo", "Optional: add one sentence to the abstract on what the pilot showed (see Section 5.6)."))
     add(("keywords", "Adaptive interfaces; typography; reading; posture; proxemics; webcam sensing"))
 
     # 1 Introduction --------------------------------------------------------
@@ -122,7 +123,7 @@ def build_blocks():
     add(("list", [
         "**LeanRead**, an open-source browser system that estimates relative viewing distance from a standard webcam using a personal three-posture calibration, supports both leaning in and leaning back, and preserves the reader’s position during reflow.",
         "**Two adaptation policies** (continuous and discrete) and a **technical evaluation** that runs the deployed policy code on synthetic posture traces to quantify their responsiveness–stability trade-off, with ablations of the stabilizing mechanisms and a measurement of reading-position anchoring.",
-        "A **within-subjects user study** design and toolkit (counterbalanced conditions, posture cues, behavioral logging, comprehension and questionnaire measures, analysis scripts) comparing both policies with static text.",
+        "A **within-subjects user study** design and toolkit (counterbalanced conditions, posture cues, behavioral logging, comprehension and questionnaire measures, analysis scripts) comparing both policies with static text, validated in a single-participant pilot.",
     ]))
 
     # 2 Related work ----------------------------------------------------------
@@ -189,24 +190,23 @@ def build_blocks():
     add(p("An automated end-to-end test drove the live demo in headless Chrome. At three scroll positions, it marked the character under the anchor line, made the simulated reader lean back (text grew) and then lean in (text shrank), and measured how far the marked character moved on screen. With anchoring, the character moved at most 10 px (continuous: 0–10 px; discrete: 0–1 px). Without anchoring, it moved 141–1,360 px; with a reading pane about 760 px tall, the line being read usually left the screen entirely. Anchoring is therefore necessary for any distance-responsive typography, regardless of policy."))
 
     # 5 User study -------------------------------------------------------------
-    add(("h1", "5 User Study"))
-    add(p("To find out how readers experience the policies, we designed a within-subjects study comparing static, continuous and discrete text."))
-    add(("h2", "5.1 Hypotheses"))
+    add(("h1", "5 User Study Design and Pilot"))
+    add(p("To find out how readers experience the policies, we designed a within-subjects study comparing static, continuous and discrete text. Because participants could not be recruited within the course timeline, the protocol was run as a pilot with a single participant, the author. The pilot checks that the protocol, logging and analysis work end to end and gives first impressions of the three interfaces; it cannot test the hypotheses below, which remain for a full study."))
+    add(("h2", "5.1 Hypotheses for the full study"))
     add(("list", [
         "**H1.** Compared with static text, both adaptive policies reduce manual zooming and compensatory posture changes, and increase perceived readability and comfort.",
         "**H2.** The continuous policy is perceived as more distracting than the discrete policy, while the discrete policy is perceived as less responsive; that is, the policies reveal a responsiveness–stability trade-off.",
         "**H3.** Adaptive text does not reduce reading speed or comprehension.",
     ]))
-    add(("h2", "5.2 Participants"))
-    add(("todo", "Describe participants: number (ideally a multiple of 6), how they were recruited, age range, gender distribution if collected, use of glasses, and typical daily laptop reading time. State that participation was voluntary and that no video was recorded."))
+    add(("h2", "5.2 Pilot participant"))
+    add(p("The pilot had one participant: the author, who designed the system and therefore knew which interface was which and how each policy behaves. A full study would recruit at least 12 participants (two per condition order) who are unfamiliar with the system. No video was recorded."))
     add(("h2", "5.3 Apparatus"))
-    add(p("Participants used LeanRead in Google Chrome on a laptop with a built-in webcam, seated at a desk on a chair that allowed leaning back. Text was set in Literata, a serif typeface designed for long-form reading, at a base size each participant chose while upright."))
-    add(("todo", "Add the laptop model, screen size and resolution, and the room lighting."))
+    add(p("The pilot used LeanRead in Google Chrome on a 13-inch MacBook Air (Apple M4, 2560 × 1664 display) with its built-in webcam, at a desk in a room with indoor lamp lighting, on a chair that allowed leaning back. Text was set in Literata, a serif typeface designed for long-form reading, at a base size chosen while sitting upright."))
     add(("h2", "5.4 Design and procedure"))
-    add(p("The study used a within-subjects design with one factor, interface (static, continuous, discrete). All six condition orders were used, assigned by participant number; passages were presented in a fixed order, so each passage was paired with different conditions across participants. After consent, participants calibrated the three postures and chose a base text size, then read a short practice passage. For each condition, they read an expository passage of about 325 words (lighthouses, honeybee communication, the history of the bicycle) while posture cues asked them to sit upright, lean back or lean in every 20 seconds. They could change the text size with A−/A+ buttons or keyboard shortcuts at any time. After each passage, they answered three multiple-choice comprehension questions, five 7-point Likert items, and the System Usability Scale (SUS) " + cite("brooke1996") + ". At the end, they ranked the three interfaces. Interfaces were labeled only “Interface 1–3.” A session took about 20 minutes."))
+    add(p("The protocol uses a within-subjects design with one factor, interface (static, continuous, discrete). In a full study, all six condition orders are used, assigned by participant number; passages are presented in a fixed order, so each passage is paired with different conditions across participants. After consent, participants calibrate the three postures and choose a base text size, then read a short practice passage. For each condition, they read an expository passage of about 325 words (lighthouses, honeybee communication, the history of the bicycle) while posture cues ask them to sit upright, lean back or lean in every 20 seconds. They can change the text size with A−/A+ buttons or keyboard shortcuts at any time. After each passage, they answer three multiple-choice comprehension questions, five 7-point Likert items, and the System Usability Scale (SUS) " + cite("brooke1996") + ". At the end, they rank the three interfaces. Interfaces are labeled only “Interface 1–3.” A session takes about 20 minutes. The pilot participant completed one full session with the webcam, in one of the six orders."))
     add(("h2", "5.5 Measures and analysis"))
-    add(p("Behavioral measures were logged automatically: reading speed (words per minute), comprehension (% correct), manual zoom actions, automatic resize episodes, and *compensatory posture changes*: episodes in which, more than 4 s after a cue, the participant stayed for at least 1 s closer than the instructed posture allowed (for example, leaning back in during a “lean back” cue), presumably to read. As a manipulation check, we computed the share of each lean-back cue spent in the far zone. Subjective measures were readability, comfort, distraction, losing one’s place and sense of control (1–7), SUS (0–100) " + cite("brooke1996", "bangor2008") + ", and preference rank. Conditions were compared with Friedman tests (Kendall’s *W* as effect size), followed by pairwise Wilcoxon signed-rank tests with Holm correction."))
-    add(("h2", "5.6 Results"))
+    add(p("Behavioral measures are logged automatically: reading speed (words per minute), comprehension (% correct), manual zoom actions, automatic resize episodes, and *compensatory posture changes*: episodes in which, more than 4 s after a cue, the participant stayed for at least 1 s closer than the instructed posture allowed (for example, leaning back in during a “lean back” cue), presumably to read. As a manipulation check, we computed the share of each lean-back cue spent in the far zone. Subjective measures were readability, comfort, distraction, losing one’s place and sense of control (1–7), SUS (0–100) " + cite("brooke1996", "bangor2008") + ", and preference rank. In a full study, conditions are compared with Friedman tests (Kendall’s *W* as effect size), followed by pairwise Wilcoxon signed-rank tests with Holm correction. With one participant, the pilot reports descriptive values only."))
+    add(("h2", "5.6 Pilot results"))
     b += study_results_blocks()
 
     # 6 Discussion -------------------------------------------------------------
@@ -215,11 +215,11 @@ def build_blocks():
     add(p("**Stabilizers matter more than the mapping.** The ablations show that much of each policy’s behavior comes from its stabilizing mechanisms rather than from its mapping. A naive continuous policy reflows text hundreds of times per minute; a naive discrete policy flickers whenever the reader rests near a threshold. Designers of distance-responsive interfaces should treat deadbands, rate limits, hysteresis and dwell times as first-class design parameters."))
     add(p("**Anchoring is a prerequisite.** Without reading-position anchoring, a single resize moved the line being read by hundreds of pixels. Any system that changes text size during reading, whether driven by distance, ambient light or user preference, should preserve the reading position."))
     add(p("**Design implication: a hybrid policy.** The results suggest a hybrid policy that behaves discretely while the reader is still (large deadband or zones) and continuously during deliberate posture changes (detected from the speed of the distance signal, which the One Euro filter already estimates). This could combine the stability of the discrete policy with the responsiveness of the continuous one."))
-    add(("todo", "After the user study: add a paragraph relating the study results to H1–H3 and to the simulation (for example, whether participants actually noticed the continuous policy’s small reflows, and which policy they preferred)."))
+    add(("todo", "After the pilot: add a short paragraph relating your pilot experience to the simulation (for example, whether the continuous policy’s small size changes were noticeable while reading, and whether the discrete jumps were disruptive)."))
 
     # 7 Limitations ------------------------------------------------------------
     add(("h1", "7 Limitations and Future Work"))
-    add(p("The technical evaluation uses synthetic posture traces; its parameters were chosen to be plausible, not fitted to recorded behavior, so its numbers characterize the policies’ mechanics rather than readers’ experience. Distance estimated from eye-corner spacing is affected by large head rotations and by glasses that hide the eye corners. In the study, posture changes were cued rather than spontaneous, and sessions were short; a longer field deployment would show how often people change posture naturally and whether adaptation remains welcome over hours of reading. The current anchor is a fixed line; webcam gaze estimation could anchor the paragraph the reader is actually looking at, although its accuracy degrades exactly when the head moves. Finally, adaptation could be personalized (for example, learning each reader’s preferred size for each posture from their manual adjustments) and extended to line length and spacing, not only font size."))
+    add(p("The most important limitation is that LeanRead has not yet been evaluated with a group of readers. The pilot had a single participant who was also the system’s designer, so its results may be biased and do not generalize; a full study with at least 12 participants unfamiliar with the system is the main next step. The technical evaluation uses synthetic posture traces; its parameters were chosen to be plausible, not fitted to recorded behavior, so its numbers characterize the policies’ mechanics rather than readers’ experience. Distance estimated from eye-corner spacing is affected by large head rotations and by glasses that hide the eye corners. In the study protocol, posture changes are cued rather than spontaneous, and sessions are short; a longer field deployment would show how often people change posture naturally and whether adaptation remains welcome over hours of reading. The current anchor is a fixed line; webcam gaze estimation could anchor the paragraph the reader is actually looking at, although its accuracy degrades exactly when the head moves. Finally, adaptation could be personalized (for example, learning each reader’s preferred size for each posture from their manual adjustments) and extended to line length and spacing, not only font size."))
 
     # 8 Conclusion -------------------------------------------------------------
     add(("h1", "8 Conclusion"))
@@ -233,7 +233,7 @@ def study_results_blocks():
     """User-study results generated from analysis/output/study, or a placeholder."""
     trials_path = STUDY / "trials.csv"
     if not trials_path.exists():
-        return [("todo", "No study data found yet. Run the study (docs/STUDY_PROTOCOL.md), put the session files in study-data/, run `python3 analysis/analyze.py`, then rebuild this report. This section will then contain the results table, test statistics and figures automatically.")]
+        return [("todo", "No pilot data yet. Run one full study session yourself with the webcam (User study → participant P01, number 1; about 20 minutes; see docs/STUDY_PROTOCOL.md), put the downloaded file in study-data/, run `python3 analysis/analyze.py`, then rebuild this report. This section will then show your pilot results automatically.")]
 
     from analyze import CONDITIONS, MEASURES
 
@@ -254,6 +254,9 @@ def study_results_blocks():
     def fp(x):
         x = float(x)
         return "p < .001" if x < 0.001 else f"p = {x:.3f}"
+
+    if len(participants) < 3:
+        return pilot_results_blocks(trials, participants, simulated, CONDITIONS, MEASURES)
 
     blocks = []
     if simulated:
@@ -286,6 +289,41 @@ def study_results_blocks():
         counts = {c: sum(1 for t in ranks if t["condition"] == c) for c in CONDITIONS}
         blocks.append(p("Ranked first: " + ", ".join(f"{c} by {n} participant{'s' if n != 1 else ''}" for c, n in counts.items()) + "."))
     blocks.append(("todo", "Interpret these results in prose: for each hypothesis (H1–H3), state whether it was supported, citing the statistics above. Summarize notable participant comments."))
+    return blocks
+
+
+def pilot_results_blocks(trials, participants, simulated, CONDITIONS, MEASURES):
+    """Descriptive results for a pilot with fewer than 3 participants (no inferential tests)."""
+    n = len(participants)
+    blocks = []
+    if simulated:
+        blocks.append(("todo", "WARNING: the study data includes simulator sessions. Remove them from study-data/ and use a session recorded with the webcam."))
+    who = "The pilot participant" if n == 1 else f"The {n} pilot participants"
+    blocks.append(p(f"{who} completed all three conditions. Table 3 lists the measures for each condition"
+                    + (" (mean across participants)" if n > 1 else "")
+                    + ". With so few participants, these values are illustrative only and were not tested statistically."))
+
+    def val(measure, cond):
+        v = [float(t[measure]) for t in trials if t["condition"] == cond and t.get(measure) not in ("", None, "nan")]
+        return sum(v) / len(v) if v else None
+
+    rows = []
+    for key, (label, _) in MEASURES.items():
+        if key not in trials[0] or key == "preference_rank":
+            continue
+        cells = []
+        for c in CONDITIONS:
+            v = val(key, c)
+            cells.append("–" if v is None else (f"{v:.0f}" if abs(v) >= 100 else f"{v:.1f}"))
+        rows.append([label, *cells])
+    blocks.append(("table", "Table 3. Pilot measures by condition" + (" (one participant)." if n == 1 else " (mean across participants)."),
+                   ["Measure", "Static", "Continuous", "Discrete"], rows, [0.40, 0.20, 0.20, 0.20]))
+    if n == 1:
+        ranked = sorted((float(t["preference_rank"]), t["condition"]) for t in trials
+                        if t.get("preference_rank") not in ("", None, "nan"))
+        if ranked:
+            blocks.append(p("The participant ranked the interfaces " + ", then ".join(c for _, c in ranked) + "."))
+    blocks.append(("todo", "Describe in two or three sentences what you noticed during the pilot: for example, whether the continuous policy’s small size changes were noticeable, whether the discrete jumps were disruptive, which interface felt most comfortable, and anything that went wrong."))
     return blocks
 
 
