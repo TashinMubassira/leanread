@@ -4,6 +4,8 @@ LeanRead is a browser-based research prototype that uses a laptop’s built-in w
 
 *CSE 518 Human-Computer Interaction, course project by Taseen Mubassira.*
 
+**Report:** [report/output/LeanRead_Report.pdf](report/output/LeanRead_Report.pdf) · **Slides:** [report/output/LeanRead_Slides.pdf](report/output/LeanRead_Slides.pdf)
+
 ![Live demo: continuous policy while leaning back, with the reading-anchor line shown](docs/images/demo-continuous-leanback.png)
 
 ---
@@ -28,7 +30,7 @@ LeanRead is a browser-based research prototype that uses a laptop’s built-in w
 Requirements: a recent **Chrome, Edge or Brave** (Safari and Firefox also work), a webcam, and an internet connection (the MediaPipe model and fonts load from a CDN on first use).
 
 ```bash
-git clone <this-repo-url> leanread
+git clone https://github.com/TashinMubassira/leanread.git
 cd leanread
 python3 -m http.server 8000      # or: npm start
 ```
